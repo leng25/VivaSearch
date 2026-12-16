@@ -1,10 +1,9 @@
 #include <cstdio>
 #include <cstring>
-#include <string>
+#include "alternatives/alternatives.h"
 
 
 int main(int argc, char** argv) {
-    std::string algo_name;
 
     for(int i=1; i<argc; i++){
         if(std::strcmp(argv[i], "--algo") == 0){
@@ -12,12 +11,10 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "error: --algo requires a value\n");
                 return 1;
             }
-            algo_name = argv[++i];
+            if(std::strcmp(argv[++i], "bruteforce") == 0){
+                brute_force::search("TEST");
+            }
         }
-    }
-
-    if(!algo_name.empty()){
-        std::printf("%s\n", algo_name.c_str());
     }
 
     return 0;
