@@ -43,9 +43,12 @@ Everything in this repo is run on one laptop, so read all numbers with these spe
 
 ## Results
 
-These numbers cover the **whole run, not just the search computation**. Getting the data off disk is part of the cost, and how a version stores its data affects how fast it can search.
+Times are **end to end**: the whole program, from start to finish, including getting the data off disk.
 
-| Version | Build index | Load (cold / warm) | Search (cold / warm) | Total (cold / warm) |
-|---|---|---|---|---|
-| Brute force, `ifstream` | none | – / – | – / – | – / – |
-| Brute force, `mmap` | none | – / – | – / – | – / – |
+- **Cold**: the page cache is cleared first, so the data has to come from disk.
+- **Warm**: the file is already in the page cache. Average of 5 runs.
+
+| Version | Cold | Warm |
+|---|---|---|
+| Brute force, `ifstream` | – | – |
+| Brute force, `mmap` | – | – |
