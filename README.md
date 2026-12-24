@@ -1,6 +1,8 @@
 # VivaSearch
 
-A C++ implementation of HNSW search.
+Building vector search from scratch to see where the time actually goes, from a brute-force scan all the way to HNSW.
+
+Each version is profiled, added to the [results table](#results), and explained in a post: what was slow, what changed, and what it cost.
 
 ## How to run
 
