@@ -2,6 +2,28 @@
 
 A C++ implementation of HNSW search.
 
+## How to run
+
+Download the data (about 5.3 GB, only needed once):
+
+```bash
+./download_data.sh
+```
+
+Build:
+
+```bash
+make bench
+```
+
+Run one version:
+
+```bash
+./build/bench --algo bruteforce_mmap
+```
+
+Available versions: `bruteforce_ifstream`, `bruteforce_mmap`.
+
 ## Hardware
 
 Everything in this repo is run on one laptop, so read all numbers with these specs in mind.
@@ -25,9 +47,3 @@ These numbers cover the **whole run, not just the search computation**. Getting 
 |---|---|---|---|---|
 | Brute force, `ifstream` | none | – / – | – / – | – / – |
 | Brute force, `mmap` | none | – / – | – / – | – / – |
-
-## Get Test Data
-
-```bash
-./download_data.sh
-```
