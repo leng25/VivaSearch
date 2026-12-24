@@ -26,12 +26,6 @@ These numbers cover the **whole run, not just the search computation**. Getting 
 | Brute force, `ifstream` | none | – / – | – / – | – / – |
 | Brute force, `mmap` | none | – / – | – / – | – / – |
 
-- **Build index:** one-time work before any search. Brute force has none.
-- **Load:** opening the data and getting it ready to search, paid each time the program starts.
-- **Search:** answering the query. If you only care about the computation, look at the warm number.
-- **Total:** load + search. Build is not included.
-- **Cold / warm:** cold means the files (data and any index) must be read from the SSD. Warm means the OS already has them cached in RAM.
-
 ## Get Test Data
 
 ```bash
