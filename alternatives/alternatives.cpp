@@ -5,10 +5,49 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <fstream>
+#include <functional>
 #include <iostream>
+#include <queue>
+#include <utility>
 #include <vector>
+
+using Result = std::pair<float, size_t>;   // (score, document id)
+
+// keeps the best k results seen so far
+struct TopK {
+    size_t k;
+    // the lowest score of the best k is on top
+    std::priority_queue<Result, std::vector<Result>, std::greater<Result>> heap;
+
+    explicit TopK(size_t k) : k(k) {}
+
+    void add(float score, size_t id) {
+        if (heap.size() < k) {
+            heap.push({score, id});                       // not full: add it
+        } else if (k > 0 && score > heap.top().first) {   // better than the worst?
+            heap.pop();                                   // remove the worst
+            heap.push({score, id});                       // add the new one
+        }
+    }
+
+    // empties the heap and prints the results, best first
+    void print() {
+        // they come out worst first, so flip them
+        std::vector<Result> results;
+        while (!heap.empty()) {
+            results.push_back(heap.top());
+            heap.pop();
+        }
+        std::reverse(results.begin(), results.end());
+
+        for (const auto& r : results) {
+            std::cout << "doc " << r.second << ", score = " << r.first << "\n";
+        }
+    }
+};
 
 float dot_product(const float* a, const float* b, size_t dim){
     float sum=0;
@@ -41,26 +80,12 @@ namespace brute_force_ifstream {
         // the first document is the query
         const float* query = documents[0].data();
 
-        // start with document 1 as the best, then look for a higher score
-        const float* closest = documents[1].data();
-        size_t closest_id = 1;
-        float best_score = dot_product(query, closest, DIM);
-
-        for (size_t i = 2; i < documents.size(); ++i) {
-            float score = dot_product(query, documents[i].data(), DIM);
-            if (score > best_score) {
-                best_score = score;
-                closest = documents[i].data();
-                closest_id = i;
-            }
+        // document 0 is the query, so start at 1
+        TopK top(topk);
+        for (size_t i = 1; i < documents.size(); ++i) {
+            top.add(dot_product(query, documents[i].data(), DIM), i);
         }
-
-        std::cout << "closest document: " << closest_id << ", score = " << best_score << "\n";
-        std::cout << "first 10 floats:\n";
-        for (size_t j = 0; j < 10; ++j) {
-            std::cout << closest[j] << " ";
-        }
-        std::cout << "\n";
+        top.print();
     }
 }
 
@@ -102,27 +127,12 @@ namespace brute_force_mmap {
         // the first document is the query
         const float* query = data;
 
-        // start with document 1 as the best, then look for a higher score
-        const float* closest = data + DIM;
-        size_t closest_id = 1;
-        float best_score = dot_product(query, closest, DIM);
-
-        for (size_t i = 2; i < n_docs; ++i) {
-            const float* d = data + i * DIM;
-            float score = dot_product(query, d, DIM);
-            if (score > best_score) {
-                best_score = score;
-                closest = d;
-                closest_id = i;
-            }
+        // document 0 is the query, so start at 1
+        TopK top(topk);
+        for (size_t i = 1; i < n_docs; ++i) {
+            top.add(dot_product(query, data + i * DIM, DIM), i);
         }
-
-        std::cout << "closest document: " << closest_id << ", score = " << best_score << "\n";
-        std::cout << "first 10 floats:\n";
-        for (size_t j = 0; j < 10; ++j) {
-            std::cout << closest[j] << " ";
-        }
-        std::cout << "\n";
+        top.print();
 
         // release the mapping; data must not be used after this
         munmap(ptr, bytes);
