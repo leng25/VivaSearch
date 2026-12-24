@@ -46,9 +46,11 @@ Everything in this repo is run on one laptop, so read all numbers with these spe
 Times are **end to end**: the whole program, from start to finish, including getting the data off disk.
 
 - **Cold**: the page cache is cleared first, so the data has to come from disk.
-- **Warm**: the file is already in the page cache. Average of 5 runs.
+- **Warm**: the file is already in the page cache.
+
+Each number is the average of 5 runs.
 
 | Version | Cold | Warm |
 |---|---|---|
-| Brute force, `ifstream` | – | – |
-| Brute force, `mmap` | – | – |
+| Brute force, `ifstream` | 4.88 s | 3.32 s |
+| Brute force, `mmap` | 3.11 s | 1.37 s |

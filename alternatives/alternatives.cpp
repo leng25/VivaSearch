@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <fstream>
 #include <functional>
@@ -13,6 +14,12 @@
 #include <queue>
 #include <utility>
 #include <vector>
+
+using Clock = std::chrono::steady_clock;
+
+static double ms_since(Clock::time_point start) {
+    return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
+}
 
 using Result = std::pair<float, size_t>;   // (score, document id)
 
@@ -60,12 +67,14 @@ float dot_product(const float* a, const float* b, size_t dim){
 namespace brute_force_ifstream {
     constexpr size_t DIM = 1024;
 
-    void search(const std::string& vec_path, int topk) {
+    bool search(const std::string& vec_path, int topk, Timings& timings) {
+        auto load_start = Clock::now();
+
         // open the file in binary mode
         std::ifstream file(vec_path, std::ios::binary);
         if (!file) {
             std::cerr << "error: cannot open " << vec_path << "\n";
-            return;
+            return false;
         }
 
         std::vector<std::vector<float>> documents;
@@ -75,7 +84,10 @@ namespace brute_force_ifstream {
             documents.push_back(doc);  
         }
 
+        timings.load_ms = ms_since(load_start);
         std::cout << "loaded " << documents.size() << " documents\n";
+
+        auto search_start = Clock::now();
 
         // the first document is the query
         const float* query = documents[0].data();
@@ -85,19 +97,23 @@ namespace brute_force_ifstream {
         for (size_t i = 1; i < documents.size(); ++i) {
             top.add(dot_product(query, documents[i].data(), DIM), i);
         }
+        timings.search_ms = ms_since(search_start);
         top.print();
+        return true;
     }
 }
 
 namespace brute_force_mmap {
     constexpr size_t DIM = 1024;
 
-    void search(const std::string& vec_path, int topk) {
+    bool search(const std::string& vec_path, int topk, Timings& timings) {
+        auto load_start = Clock::now();
+
         // open the file: fd is just a number identifying it
         int fd = open(vec_path.c_str(), O_RDONLY);
         if (fd == -1) {
             std::perror("error: open");
-            return;
+            return false;
         }
 
         // ask the OS for the file size
@@ -105,7 +121,7 @@ namespace brute_force_mmap {
         if (fstat(fd, &st) == -1) {
             std::perror("error: fstat");
             close(fd);
-            return;
+            return false;
         }
         size_t bytes = st.st_size;
         size_t n_docs = bytes / (DIM * sizeof(float));
@@ -115,14 +131,17 @@ namespace brute_force_mmap {
         if (ptr == MAP_FAILED) {
             std::perror("error: mmap");
             close(fd);
-            return;
+            return false;
         }
         close(fd);   // the mapping stays valid without it
 
         // treat those bytes as floats
         const float* data = static_cast<const float*>(ptr);
 
+        timings.load_ms = ms_since(load_start);
         std::cout << "mapped " << n_docs << " documents\n";
+
+        auto search_start = Clock::now();
 
         // the first document is the query
         const float* query = data;
@@ -132,9 +151,11 @@ namespace brute_force_mmap {
         for (size_t i = 1; i < n_docs; ++i) {
             top.add(dot_product(query, data + i * DIM, DIM), i);
         }
+        timings.search_ms = ms_since(search_start);
         top.print();
 
         // release the mapping; data must not be used after this
         munmap(ptr, bytes);
+        return true;
     }
 }
