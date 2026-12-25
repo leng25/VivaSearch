@@ -77,25 +77,20 @@ namespace brute_force_ifstream {
             return false;
         }
 
-        std::vector<std::vector<float>> documents;
-        std::vector<float> doc(DIM);   // memory for one document: DIM floats
+        std::vector<float> query(DIM);
+        std::vector<float> doc(DIM);   // the current document, reused every time
 
-        while (file.read(reinterpret_cast<char*>(doc.data()), DIM * sizeof(float))) {
-            documents.push_back(doc);  
-        }
+        // the first document is the query
+        file.read(reinterpret_cast<char*>(query.data()), DIM * sizeof(float));
 
         timings.load_ms = ms_since(load_start);
-        std::cout << "loaded " << documents.size() << " documents\n";
 
         auto search_start = Clock::now();
 
-        // the first document is the query
-        const float* query = documents[0].data();
-
         // document 0 is the query, so start at 1
         TopK top(topk);
-        for (size_t i = 1; i < documents.size(); ++i) {
-            top.add(dot_product(query, documents[i].data(), DIM), i);
+        for (size_t i = 1; file.read(reinterpret_cast<char*>(doc.data()), DIM * sizeof(float)); ++i) {
+            top.add(dot_product(query.data(), doc.data(), DIM), i);
         }
         timings.search_ms = ms_since(search_start);
         top.print();

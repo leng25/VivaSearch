@@ -52,5 +52,5 @@ Each number is the average of 5 runs.
 
 | Version | Cold | Warm |
 |---|---|---|
-| Brute force, `ifstream` | 4.88 s | 3.32 s |
-| Brute force, `mmap` | 3.11 s | 1.37 s |
+| Brute force, `ifstream` | 3.81 s | 2.88 s |
+| Brute force, `mmap` | 3.68 s | 2.04 s |
