@@ -5,7 +5,7 @@
 set -euo pipefail
 
 BASE_URL="https://pub-a0911d22bca84510bc906f76af183a65.r2.dev"
-DATA_DIR="$(dirname "$0")/data"
+DATA_DIR="$(dirname "$0")/../data"
 
 FILES=(
   "cohere-v3-wikipedia-en-scattered-1024d.docs.first1M.csv"

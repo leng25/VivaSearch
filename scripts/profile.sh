@@ -2,14 +2,14 @@
 # Profiles every algorithm cold, then warm, and saves the results in
 # profiles/<algorithm>/cold/ and profiles/<algorithm>/warm/
 # Every run replaces the previous results.
-# Usage: ./profile.sh
+# Usage: ./scripts/profile.sh
 set -euo pipefail
 export LC_ALL=C
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 VEC="data/cohere-v3-wikipedia-en-scattered-1024d.docs.first1M.vec"
 
-# keep in sync with benchmark.sh; names must match the ones in bench/bench.cpp
+# keep in sync with scripts/benchmark.sh; names must match the ones in src/main.cpp
 ALGOS=(
     bruteforce_ifstream
     bruteforce_mmap
@@ -25,7 +25,7 @@ drop_cache() {
     fi
 }
 
-make bench
+make build
 
 OUT="profiles"
 mkdir -p "$OUT"
@@ -35,7 +35,7 @@ mkdir -p "$OUT"
 profile() {
     local algo=$1 state=$2
     local dir="$OUT/$algo/$state"
-    local cmd=(./build/bench --algo "$algo")
+    local cmd=(./build/vivasearch --algo "$algo")
     mkdir -p "$dir"
     # remove the previous results, so old and new never mix
     rm -f "$dir"/{stat.txt,perf.data,report.txt,strace.txt}
@@ -57,7 +57,7 @@ profile() {
 
 for algo in "${ALGOS[@]}"; do
     profile "$algo" cold
-    ./build/bench --algo "$algo" > /dev/null   # fill the cache, not saved
+    ./build/vivasearch --algo "$algo" > /dev/null   # fill the cache, not saved
     profile "$algo" warm
 done
 

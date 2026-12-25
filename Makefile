@@ -1,11 +1,14 @@
-.PHONY: bench benchmark profile
+.PHONY: build data benchmark profile
 
-bench:
+build:
 	mkdir -p build
-	g++ -std=c++17 -O2 -g -fno-omit-frame-pointer -I. bench/bench.cpp alternatives/alternatives.cpp -o build/bench
+	g++ -std=c++17 -O2 -g -fno-omit-frame-pointer src/main.cpp src/algorithms.cpp -o build/vivasearch
 
-benchmark: bench
-	./benchmark.sh
+data:
+	./scripts/download_data.sh
+
+benchmark: build
+	./scripts/benchmark.sh
 
 profile:
-	./profile.sh
+	./scripts/profile.sh

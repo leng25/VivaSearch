@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Runs every algorithm cold, then warm, and prints a table of average times.
-# Usage: ./benchmark.sh            (RUNS=1 ./benchmark.sh for a quick check)
+# Usage: ./scripts/benchmark.sh            (RUNS=1 ./scripts/benchmark.sh for a quick check)
 set -euo pipefail
 export LC_ALL=C
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 VEC="data/cohere-v3-wikipedia-en-scattered-1024d.docs.first1M.vec"
 RUNS=${RUNS:-5}
 
-# add new algorithms here; names must match the ones in bench/bench.cpp
+# add new algorithms here; names must match the ones in src/main.cpp
 ALGOS=(
     bruteforce_ifstream
     bruteforce_mmap
@@ -26,7 +26,7 @@ drop_cache() {
 
 # prints the end-to-end time in ms (last field of the RESULT line)
 run_once() {
-    ./build/bench --algo "$1" | awk '/^RESULT/ {print $4; ok=1} END {exit !ok}'
+    ./build/vivasearch --algo "$1" | awk '/^RESULT/ {print $4; ok=1} END {exit !ok}'
 }
 
 # average of stdin (one time per line), converted from ms to seconds
@@ -40,7 +40,7 @@ to_seconds() {
 
 rows=""
 
-# progress goes to stderr, so "./benchmark.sh > results.txt" saves only the table
+# progress goes to stderr, so "./scripts/benchmark.sh > results.txt" saves only the table
 for algo in "${ALGOS[@]}"; do
     cold=""
     warm=""
