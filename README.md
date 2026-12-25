@@ -20,10 +20,6 @@ Times are **end to end**: the full search, including getting the data off disk.
 | Brute force, `ifstream` | 3.81 s | 2.88 s |
 | Brute force, `mmap` | 3.68 s | 2.04 s |
 
-Each number is the average of 5 runs, measured on a ThinkPad T14 (i5-10210U, 16 GB RAM, [full specs](#hardware)).
-
-So far, `mmap` is about 30% faster than `ifstream` when warm, but almost the same when cold.
-
 ## How to run
 
 ```bash
