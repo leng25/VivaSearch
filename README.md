@@ -26,6 +26,33 @@ Run one version:
 
 Available versions: `bruteforce_ifstream`, `bruteforce_mmap`.
 
+### Benchmark: how fast is each version?
+
+```bash
+make benchmark
+```
+
+Runs every version 5 times cold and 5 times warm, and prints a table with the average times. The numbers in [Results](#results) come from here.
+
+For a quick check with a single run of each: `RUNS=1 make benchmark`.
+
+### Profile: why is it fast or slow?
+
+```bash
+make profile
+```
+
+Runs every version cold and warm under `perf` and `strace`, and saves the output in `profiles/<version>/cold/` and `profiles/<version>/warm/`:
+
+| File | What it has |
+|---|---|
+| `stat.txt` | `perf stat`: elapsed and CPU time, page faults, instructions, context switches |
+| `perf.data` | `perf record -g`: the raw recording, open it with `perf report -i <file>` |
+| `report.txt` | the same recording as text: which functions use the most CPU |
+| `strace.txt` | how many times each system call was made |
+
+Each run replaces the previous results. Needs Linux with `perf` and `strace` installed.
+
 ## Hardware
 
 Everything in this repo is run on one laptop, so read all numbers with these specs in mind.

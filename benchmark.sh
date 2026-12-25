@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every algorithm cold, then warm, and prints a table of average times.
-# Usage: ./run.sh            (RUNS=1 ./run.sh for a quick check)
+# Usage: ./benchmark.sh            (RUNS=1 ./benchmark.sh for a quick check)
 set -euo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")"
@@ -40,7 +40,7 @@ to_seconds() {
 
 rows=""
 
-# progress goes to stderr, so "./run.sh > results.txt" saves only the table
+# progress goes to stderr, so "./benchmark.sh > results.txt" saves only the table
 for algo in "${ALGOS[@]}"; do
     cold=""
     warm=""

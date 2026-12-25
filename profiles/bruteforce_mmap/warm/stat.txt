@@ -1,0 +1,20 @@
+# started on Thu Dec 24 22:34:20 2026
+
+
+ Performance counter stats for './build/bench --algo bruteforce_mmap':
+
+                19      context-switches                 #     13.9 cs/sec  cs_per_second     
+                 0      cpu-migrations                   #      0.0 migrations/sec  migrations_per_second
+             31388      page-faults                      #  22912.0 faults/sec  page_faults_per_second
+           1369.94 msec task-clock                       #      1.0 CPUs  CPUs_utilized       
+           1239968      branch-misses                    #      0.4 %  branch_miss_rate         (49.96%)
+         313695969      branches                         #    229.0 M/sec  branch_frequency     (50.05%)
+        4626005286      cpu-cycles                       #      3.4 GHz  cycles_frequency       (50.09%)
+        4136490756      instructions                     #      0.9 instructions  insn_per_cycle  (50.04%)
+
+       1.371214907 seconds time elapsed
+
+       1.303756000 seconds user
+       0.066987000 seconds sys
+
+

@@ -32,7 +32,7 @@ int main(int argc, char** argv) {
 
             if(!ok) return 1;
 
-            // read by run.sh: load, search, total in ms
+            // read by benchmark.sh: load, search, total in ms
             std::printf("RESULT %.3f %.3f %.3f\n", timings.load_ms, timings.search_ms, total.count());
         }
     }
