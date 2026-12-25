@@ -6,7 +6,7 @@
 
 int main(int argc, char** argv) {
     const char* vec_path = "data/cohere-v3-wikipedia-en-scattered-1024d.docs.first1M.vec";
-    const int topk = 10;
+    const int topk = 100;
 
     for(int i=1; i<argc; i++){
         if(std::strcmp(argv[i], "--algo") == 0){

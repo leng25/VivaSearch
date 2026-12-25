@@ -6,7 +6,7 @@ Each version is profiled, added to the [results table](#results), and explained 
 
 ## What is measured
 
-One query against 1 million Wikipedia paragraphs, each stored as a vector of 1024 floats (Cohere v3 embeddings, about 4 GB). Each version finds the 10 vectors most similar to the query, scored by dot product. The query is the first vector in the file.
+One query against 1 million Wikipedia paragraphs, each stored as a vector of 1024 floats (Cohere v3 embeddings, about 4 GB). Each version finds the 100 vectors most similar to the query, scored by dot product. The query is the first vector in the file.
 
 Times are **end to end**: the full search, including getting the data off disk.
 
