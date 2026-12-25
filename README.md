@@ -4,6 +4,26 @@ Building vector search from scratch to see where the time actually goes, from a 
 
 Each version is profiled, added to the [results table](#results), and explained in a post: what was slow, what changed, and what it cost.
 
+## What is measured
+
+One query against 1 million Wikipedia paragraphs, each stored as a vector of 1024 floats (Cohere v3 embeddings, about 4 GB). Each version finds the 10 vectors most similar to the query, scored by dot product. The query is the first vector in the file.
+
+Times are **end to end**: the full search, including getting the data off disk.
+
+- **Cold**: the page cache is cleared first, so the data has to come from disk.
+- **Warm**: the file is already in the page cache.
+
+## Results
+
+| Version | Cold | Warm |
+|---|---|---|
+| Brute force, `ifstream` | 3.81 s | 2.88 s |
+| Brute force, `mmap` | 3.68 s | 2.04 s |
+
+Each number is the average of 5 runs, measured on a ThinkPad T14 (i5-10210U, 16 GB RAM, [full specs](#hardware)).
+
+So far, `mmap` is about 30% faster than `ifstream` when warm, but almost the same when cold.
+
 ## How to run
 
 Download the data (about 5.3 GB, only needed once):
@@ -26,7 +46,7 @@ Run one version:
 
 Available versions: `bruteforce_ifstream`, `bruteforce_mmap`.
 
-### Benchmark: how fast is each version?
+## Benchmark: how fast is each version?
 
 ```bash
 make benchmark
@@ -36,7 +56,7 @@ Runs every version 5 times cold and 5 times warm, and prints a table with the av
 
 For a quick check with a single run of each: `RUNS=1 make benchmark`.
 
-### Profile: why is it fast or slow?
+## Profile: why is it fast or slow?
 
 ```bash
 make profile
@@ -67,17 +87,3 @@ Everything in this repo is run on one laptop, so read all numbers with these spe
 | **Disk** | Samsung 512 GB NVMe SSD, ext4 |
 | **OS** | Ubuntu 24.04.3 LTS, Linux 7.0 |
 | **Compiler** | g++ 13.3.0, `-O2` |
-
-## Results
-
-Times are **end to end**: the whole program, from start to finish, including getting the data off disk.
-
-- **Cold**: the page cache is cleared first, so the data has to come from disk.
-- **Warm**: the file is already in the page cache.
-
-Each number is the average of 5 runs.
-
-| Version | Cold | Warm |
-|---|---|---|
-| Brute force, `ifstream` | 3.81 s | 2.88 s |
-| Brute force, `mmap` | 3.68 s | 2.04 s |
