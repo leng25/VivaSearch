@@ -25,34 +25,37 @@ static std::vector<float> load_queries(const std::string& path, int nquery) {
     return queries;
 }
 
-// runs all the queries, one after another
-// times one algorithm from opening the file to releasing it, then prints the results
+// runs all the queries one after another, printing how long each one takes
 template <typename Algo>
 static void run(const char* vec_path, const std::vector<float>& queries, int nquery) {
+    Algo algo(vec_path);
     std::vector<std::vector<Result>> results(nquery);   // one top k per query
-    double load_ms = 0;
-    double search_ms = 0;
+    double search_ms = 0;                               // all queries together
 
-    auto start = Clock::now();
-    {
-        Algo algo(vec_path);
-        load_ms = ms_since(start);
+    for (int q = 0; q < nquery; ++q) {
+        auto start = Clock::now();
+        results[q] = algo.search(queries.data() + q * DIM);
+        double query_ms = ms_since(start);
+        search_ms += query_ms;
 
-        auto search_start = Clock::now();
-        for (int q = 0; q < nquery; ++q) {
-            results[q] = algo.search(queries.data() + q * DIM);
-        }
-        search_ms = ms_since(search_start);
-    }   // algo is destroyed here, so the total includes releasing the file
-    double total_ms = ms_since(start);
+        // progress goes to stderr, so it never mixes with the results on stdout
+        std::fprintf(stderr, "  query %d/%d  %.2f ms\n", q + 1, nquery, query_ms);
+    }
+    double latency_ms = search_ms / nquery;
+    std::fprintf(stderr, "  done: %.2f s total, %.2f ms per query\n\n", search_ms / 1000, latency_ms);
 
     // only the first query, to check that it works
     for (const auto& r : results[0]) {
         std::printf("doc %zu, score = %g\n", r.second, r.first);
     }
 
-    // read by scripts/benchmark.sh: load, search, total in ms (all queries together)
-    std::printf("RESULT %.3f %.3f %.3f\n", load_ms, search_ms, total_ms);
+    // brute force checks every document, so it always finds the true top k
+    // TODO: calculate it before adding an algorithm that can miss some
+    double recall = 1;
+
+    // read by scripts/benchmark.sh: recall, latency (ms), build time (ms), index size (MB)
+    std::printf("RESULT %.4f %.4f %.3f %.3f\n",
+                recall, latency_ms, algo.build_ms(), algo.index_bytes() / 1e6);
 }
 
 int main(int argc, char** argv) {

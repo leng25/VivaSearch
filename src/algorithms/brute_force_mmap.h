@@ -21,6 +21,10 @@ public:
     // query has DIM floats; returns the NUM_RESULTS best documents, best first
     std::vector<Result> search(const float* query);
 
+    // brute force has no index
+    double build_ms() const { return 0; }
+    size_t index_bytes() const { return 0; }
+
 private:
     const float* data = nullptr;   // all the documents, one after another
     size_t bytes = 0;

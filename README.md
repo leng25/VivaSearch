@@ -6,27 +6,28 @@ Each version is profiled, added to the [results table](#results), and explained 
 
 ## What is measured
 
-One query against 1 million Wikipedia paragraphs, each stored as a vector of 1024 floats (Cohere v3 embeddings, about 4 GB). Each version finds the 100 vectors most similar to the query, scored by dot product. The query is the first vector in the file.
+Every version answers the same 100 queries, one after another, against 1 million Wikipedia paragraphs, each stored as a vector of 1024 floats (Cohere v3 embeddings, about 4 GB). For each query it finds the 100 most similar vectors, scored by dot product. The queries are the first 100 vectors of the dataset's query file.
 
-Times are **end to end**: the full search, including getting the data off disk.
+The documents are read into memory (the page cache) before each run, so the results show the speed of searching, not of the disk.
 
-- **Cold**: the page cache is cleared first, so the data has to come from disk.
-- **Warm**: the file is already in the page cache.
+- **Recall**: how many of the true 100 best results were found, from 0 to 1. Brute force checks every document, so it is always 1.
+- **Latency**: average time for one query.
+- **Build time**: time to build the index. Brute force has none.
+- **Index size**: size of the index, not counting the vectors themselves.
 
 ## Results
 
-| Version | Cold | Warm |
-|---|---|---|
-| Brute force, `ifstream` | 3.81 s | 2.88 s |
-| Brute force, `mmap` | 3.68 s | 2.04 s |
+| Version | Recall | Latency | Build time | Index size |
+|---|---|---|---|---|
+| Brute force, `ifstream` | 1.000 | not measured yet | 0 s | 0 MB |
+| Brute force, `mmap` | 1.000 | not measured yet | 0 s | 0 MB |
 
 ## How to run
 
 ```bash
 make data        # download the dataset (about 5.3 GB, only needed once)
 make build       # compile
-make benchmark   # time every version, cold and warm
-make profile     # run every version under perf and strace, saved in profiles/
+make benchmark   # time every version
 ```
 
 To run a single version:
@@ -36,8 +37,6 @@ To run a single version:
 ```
 
 Available versions: `bruteforce_ifstream`, `bruteforce_mmap`.
-
-`make profile` needs Linux with `perf` and `strace` installed.
 
 ## Hardware
 

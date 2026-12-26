@@ -1,4 +1,4 @@
-.PHONY: build data benchmark profile
+.PHONY: build data benchmark
 
 build:
 	mkdir -p build
@@ -9,6 +9,3 @@ data:
 
 benchmark: build
 	./scripts/benchmark.sh
-
-profile:
-	./scripts/profile.sh
