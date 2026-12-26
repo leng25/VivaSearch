@@ -1,0 +1,19 @@
+#pragma once
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include "common.h"
+
+// reads the documents one by one with std::ifstream
+class BruteForceIfstream {
+public:
+    // opens the file; throws std::runtime_error if it can't
+    explicit BruteForceIfstream(const std::string& vec_path);
+
+    // returns the topk best documents, best first
+    std::vector<Result> search(int topk);
+
+private:
+    std::ifstream file;   // closes itself
+};
