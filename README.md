@@ -19,8 +19,8 @@ The documents are read into memory (the page cache) before each run, so the resu
 
 | Version | Recall | Latency | Build time | Index size |
 |---|---|---|---|---|
-| Brute force, `ifstream` | 1.000 | not measured yet | 0 s | 0 MB |
-| Brute force, `mmap` | 1.000 | not measured yet | 0 s | 0 MB |
+| Brute force, `ifstream` | 1.000 | 1,871 ms | 0 s | 0 MB |
+| Brute force, `mmap` | 1.000 | 1,303 ms | 0 s | 0 MB |
 
 ## How to run
 
