@@ -6,7 +6,8 @@
 #include <utility>
 #include <vector>
 
-constexpr size_t DIM = 1024;   // floats per vector
+constexpr size_t DIM = 1024;          // floats per vector
+constexpr size_t NUM_RESULTS = 100;   // the top k: results per query
 
 using Result = std::pair<float, size_t>;   // (score, document id)
 

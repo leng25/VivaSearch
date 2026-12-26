@@ -43,13 +43,9 @@ BruteForceMmap::~BruteForceMmap() {
     munmap(const_cast<float*>(data), bytes);
 }
 
-std::vector<Result> BruteForceMmap::search(int topk) {
-    // the first document is the query
-    const float* query = data;
-
-    // document 0 is the query, so start at 1
-    TopK top(topk);
-    for (size_t i = 1; i < n_docs; ++i) {
+std::vector<Result> BruteForceMmap::search(const float* query) {
+    TopK top(NUM_RESULTS);
+    for (size_t i = 0; i < n_docs; ++i) {
         top.add(dot_product(query, data + i * DIM, DIM), i);
     }
     return top.take();

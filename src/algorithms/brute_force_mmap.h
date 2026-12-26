@@ -18,8 +18,8 @@ public:
     BruteForceMmap(const BruteForceMmap&) = delete;
     BruteForceMmap& operator=(const BruteForceMmap&) = delete;
 
-    // returns the topk best documents, best first
-    std::vector<Result> search(int topk);
+    // query has DIM floats; returns the NUM_RESULTS best documents, best first
+    std::vector<Result> search(const float* query);
 
 private:
     const float* data = nullptr;   // all the documents, one after another

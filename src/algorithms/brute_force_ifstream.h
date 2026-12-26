@@ -11,8 +11,8 @@ public:
     // opens the file; throws std::runtime_error if it can't
     explicit BruteForceIfstream(const std::string& vec_path);
 
-    // returns the topk best documents, best first
-    std::vector<Result> search(int topk);
+    // query has DIM floats; returns the NUM_RESULTS best documents, best first
+    std::vector<Result> search(const float* query);
 
 private:
     std::ifstream file;   // closes itself
