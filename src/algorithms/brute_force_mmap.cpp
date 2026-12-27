@@ -12,9 +12,6 @@
 BruteForceMmap::BruteForceMmap(const std::string& vec_path) {
     // open the file: fd is just a number identifying it
     int fd = open(vec_path.c_str(), O_RDONLY);
-    if (fd == -1) {
-        throw std::runtime_error("cannot open " + vec_path + ": " + std::strerror(errno));
-    }
 
     // ask the OS for the file size
     struct stat st;

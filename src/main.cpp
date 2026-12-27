@@ -38,22 +38,14 @@ static void run(const char* vec_path, const std::vector<float>& queries, int nqu
         double query_ms = ms_since(start);
         search_ms += query_ms;
 
-        // progress goes to stderr, so it never mixes with the results on stdout
         std::fprintf(stderr, "  query %d/%d  %.2f ms\n", q + 1, nquery, query_ms);
     }
     double latency_ms = search_ms / nquery;
     std::fprintf(stderr, "  done: %.2f s total, %.2f ms per query\n\n", search_ms / 1000, latency_ms);
 
-    // only the first query, to check that it works
-    for (const auto& r : results[0]) {
-        std::printf("doc %zu, score = %g\n", r.second, r.first);
-    }
-
-    // brute force checks every document, so it always finds the true top k
     // TODO: calculate it before adding an algorithm that can miss some
     double recall = 1;
 
-    // read by scripts/benchmark.sh: recall, latency (ms), build time (ms), index size (MB)
     std::printf("RESULT %.4f %.4f %.3f %.3f\n",
                 recall, latency_ms, algo.build_ms(), algo.index_bytes() / 1e6);
 }
@@ -61,7 +53,7 @@ static void run(const char* vec_path, const std::vector<float>& queries, int nqu
 int main(int argc, char** argv) {
     const char* vec_path = "data/cohere-v3-wikipedia-en-scattered-1024d.docs.first1M.vec";
     const char* query_path = "data/cohere-v3-wikipedia-en-scattered-1024d.queries.first200K.vec";
-    const int nquery = 100;   // uses the first nquery vectors of the query file
+    const int nquery = 100;
 
     for (int i = 1; i < argc; i++) {
         if (std::strcmp(argv[i], "--algo") == 0) {
