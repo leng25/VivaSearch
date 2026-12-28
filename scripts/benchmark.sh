@@ -12,6 +12,7 @@ VEC="data/cohere-v3-wikipedia-en-scattered-1024d.docs.first1M.vec"
 ALGOS=(
     bruteforce_ifstream
     bruteforce_mmap
+    bruteforce_multithread
 )
 if (( $# > 0 )); then ALGOS=("$@"); fi
 

@@ -9,6 +9,7 @@
 
 #include "algorithms/brute_force_ifstream.h"
 #include "algorithms/brute_force_mmap.h"
+#include "algorithms/brute_force_multithread.h"
 
 using Clock = std::chrono::steady_clock;
 
@@ -76,6 +77,8 @@ int main(int argc, char** argv) {
             run<BruteForceIfstream>(vec_path, queries, nquery);
         } else if (std::strcmp(algo, "bruteforce_mmap") == 0) {
             run<BruteForceMmap>(vec_path, queries, nquery);
+        } else if (std::strcmp(algo, "bruteforce_multithread") == 0) {
+            run<BruteForceMultiThread>(vec_path, queries, nquery);
         } else {
             std::fprintf(stderr, "error: unknown algorithm '%s'\n", algo);
             return 1;

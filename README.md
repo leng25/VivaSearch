@@ -21,6 +21,7 @@ The documents are read into memory (the page cache) before each run, so the resu
 |---|---|---|---|---|
 | Brute force, `ifstream` | 1.000 | 1,871 ms | 0 s | 0 MB |
 | Brute force, `mmap` | 1.000 | 1,303 ms | 0 s | 0 MB |
+| Brute force, `mmap` + 8 threads | 1.000 | 224 ms | 0 s | 0 MB |
 
 ## How to run
 
@@ -36,7 +37,7 @@ To run a single version:
 ./build/vivasearch --algo bruteforce_mmap
 ```
 
-Available versions: `bruteforce_ifstream`, `bruteforce_mmap`.
+Available versions: `bruteforce_ifstream`, `bruteforce_mmap`, `bruteforce_multithread`.
 
 ## Hardware
 
