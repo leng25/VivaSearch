@@ -1,5 +1,6 @@
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <stdexcept>
@@ -53,33 +54,35 @@ static void run(const char* vec_path, const std::vector<float>& queries, int nqu
 int main(int argc, char** argv) {
     const char* vec_path = "data/cohere-v3-wikipedia-en-scattered-1024d.docs.first1M.vec";
     const char* query_path = "data/cohere-v3-wikipedia-en-scattered-1024d.queries.first200K.vec";
-    const int nquery = 100;
+    const char* algo = "";
+    int nquery = 100;   // used when --queries is not passed
 
-    for (int i = 1; i < argc; i++) {
-        if (std::strcmp(argv[i], "--algo") == 0) {
-            if (i + 1 >= argc) {
-                std::fprintf(stderr, "error: --algo requires a value\n");
-                return 1;
-            }
-            const char* algo = argv[++i];
+    // flags come in pairs: name, value
+    for (int i = 1; i + 1 < argc; i += 2) {
+        if (std::strcmp(argv[i], "--algo") == 0) algo = argv[i + 1];
+        if (std::strcmp(argv[i], "--queries") == 0) nquery = std::atoi(argv[i + 1]);
+    }
 
-            try {
-                // loaded before the timer starts, and the same for every algorithm
-                std::vector<float> queries = load_queries(query_path, nquery);
+    if (nquery < 1) {
+        std::fprintf(stderr, "error: --queries must be at least 1\n");
+        return 1;
+    }
 
-                if (std::strcmp(algo, "bruteforce_ifstream") == 0) {
-                    run<BruteForceIfstream>(vec_path, queries, nquery);
-                } else if (std::strcmp(algo, "bruteforce_mmap") == 0) {
-                    run<BruteForceMmap>(vec_path, queries, nquery);
-                } else {
-                    std::fprintf(stderr, "error: unknown algorithm '%s'\n", algo);
-                    return 1;
-                }
-            } catch (const std::exception& e) {
-                std::fprintf(stderr, "error: %s\n", e.what());
-                return 1;
-            }
+    try {
+        // loaded before the timer starts, and the same for every algorithm
+        std::vector<float> queries = load_queries(query_path, nquery);
+
+        if (std::strcmp(algo, "bruteforce_ifstream") == 0) {
+            run<BruteForceIfstream>(vec_path, queries, nquery);
+        } else if (std::strcmp(algo, "bruteforce_mmap") == 0) {
+            run<BruteForceMmap>(vec_path, queries, nquery);
+        } else {
+            std::fprintf(stderr, "error: unknown algorithm '%s'\n", algo);
+            return 1;
         }
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "error: %s\n", e.what());
+        return 1;
     }
 
     return 0;
